@@ -1,0 +1,200 @@
+-- =========================================================================
+-- DATABASE: db_latihan
+-- PROYEK: Latihan Basis Data Modular PHP untuk Siswa Semester 2
+-- =========================================================================
+
+-- Hapus database jika sudah ada agar bisa di-reset dengan bersih
+DROP DATABASE IF EXISTS db_latihan;
+CREATE DATABASE db_latihan;
+USE db_latihan;
+
+-- 1. TABEL USERS
+-- Menyimpan data kredensial akun pengguna (Admin & Siswa)
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL, -- Menyimpan password yang di-hash demi keamanan
+    nama VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    role ENUM('Admin', 'Siswa') NOT NULL DEFAULT 'Siswa',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- DATA AWAL (SEEDERS)
+-- Kredensial Default:
+-- 1. Username: admin  | Password: admin123
+-- 2. Username: siswa  | Password: siswa123
+-- Password di bawah di-hash menggunakan fungsi password_hash() bawaan PHP (Bcrypt)
+-- =========================================================================
+
+INSERT INTO users (username, password, nama, email, role) VALUES
+('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', 'Admin'),
+('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'Siswa');
+
+-- =========================================================================
+-- CATATAN UNTUK MAHASISWA / SISWA:
+-- Untuk menambahkan menu atau fitur baru, Anda bisa membuat tabel tambahan di sini.
+-- Contoh: Tabel 'barang', 'nilai', atau 'buku' yang nanti direlasikan dengan tabel users.
+-- =========================================================================
+
+--
+-- Database: `tokoelektronik`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `karyawan`
+--
+
+DROP TABLE IF EXISTS `karyawan`;
+CREATE TABLE IF NOT EXISTS `karyawan` (
+  `idKaryawan` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `namaKaryawan` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `posisiKaryawan` enum('staff','manager','admin','teknisi','kasir','gudang') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `gajiKaryawan` decimal(19,2) NOT NULL,
+  PRIMARY KEY (`idKaryawan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `karyawan`
+--
+
+INSERT INTO `karyawan` (`idKaryawan`, `namaKaryawan`, `posisiKaryawan`, `gajiKaryawan`) VALUES
+('KY001', 'Galang', 'admin', 2000000.00);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `keranjang`
+--
+
+DROP TABLE IF EXISTS `keranjang`;
+CREATE TABLE IF NOT EXISTS `keranjang` (
+  `idKeranjang` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `idPelanggan` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `idProduk` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jumlahProduk` int DEFAULT '1',
+  PRIMARY KEY (`idKeranjang`),
+  KEY `idProduk` (`idProduk`),
+  KEY `idPelanggan` (`idPelanggan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `keranjang`
+--
+
+INSERT INTO `keranjang` (`idKeranjang`, `idPelanggan`, `idProduk`, `jumlahProduk`) VALUES
+('KR001', 'PL001', 'PD001', 2);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pelanggan`
+--
+
+DROP TABLE IF EXISTS `pelanggan`;
+CREATE TABLE IF NOT EXISTS `pelanggan` (
+  `idPelanggan` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `namaPelanggan` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `alamatPelanggan` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `noTlpPelanggan` varchar(13) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`idPelanggan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pelanggan`
+--
+
+INSERT INTO `pelanggan` (`idPelanggan`, `namaPelanggan`, `alamatPelanggan`, `noTlpPelanggan`) VALUES
+('PL001', 'sabrina', 'bandung', '085312345678');
+
+-- --------------------------------------------------------
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `produk`
+--
+
+DROP TABLE IF EXISTS `produk`;
+CREATE TABLE IF NOT EXISTS `produk` (
+  `idProduk` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `namaProduk` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `hargaProduk` decimal(19,2) NOT NULL,
+  `stockProduk` int NOT NULL,
+  PRIMARY KEY (`idProduk`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `produk`
+--
+
+INSERT INTO `produk` (`idProduk`, `namaProduk`, `hargaProduk`, `stockProduk`) VALUES
+('PD001', 'laptop', 5000000.00, 13);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `transaksi`
+--
+
+DROP TABLE IF EXISTS `transaksi`;
+CREATE TABLE IF NOT EXISTS `transaksi` (
+  `idTransaksi` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `idKaryawan` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `idPelanggan` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `idKeranjang` char(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `tanggalTransaksi` datetime DEFAULT CURRENT_TIMESTAMP,
+  `statusTransaksi` enum('pending','selesai','batal') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `metodePembayaran` enum('transferBank','e-wallet','kartu kredit','cash') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `totalPembayaran` decimal(19,2) DEFAULT NULL,
+  PRIMARY KEY (`idTransaksi`),
+  KEY `idPelanggan` (`idPelanggan`),
+  KEY `idKaryawan` (`idKaryawan`),
+  KEY `idKeranjang` (`idKeranjang`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `transaksi`
+--
+
+INSERT INTO `transaksi` (`idTransaksi`, `idKaryawan`, `idPelanggan`, `idKeranjang`, `tanggalTransaksi`, `statusTransaksi`, `metodePembayaran`, `totalPembayaran`) VALUES
+('TR001', 'KY001', 'PL001', 'KR001', NOW(), 'selesai', 'cash', 10000000.00);
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `keranjang`
+--
+ALTER TABLE `keranjang`
+  ADD CONSTRAINT `keranjang_ibfk_1` FOREIGN KEY (`idProduk`) REFERENCES `produk` (`idProduk`),
+  ADD CONSTRAINT `keranjang_ibfk_2` FOREIGN KEY (`idPelanggan`) REFERENCES `pelanggan` (`idPelanggan`);
+--
+-- Constraints for table `transaksi`
+--
+ALTER TABLE `transaksi`
+  ADD CONSTRAINT `transaksi_ibfk_1` FOREIGN KEY (`idPelanggan`) REFERENCES `pelanggan` (`idPelanggan`) ON DELETE CASCADE,
+  ADD CONSTRAINT `transaksi_ibfk_2` FOREIGN KEY (`idKaryawan`) REFERENCES `karyawan` (`idKaryawan`),
+  ADD CONSTRAINT `transaksi_ibfk_3` FOREIGN KEY (`idKeranjang`) REFERENCES `keranjang` (`idKeranjang`);
+COMMIT;
+
+
+-- =========================================================================
+-- LOG_HISTORY
+-- =========================================================================
+
+CREATE TABLE IF NOT EXISTS log_aktivitas (
+    idLog INT AUTO_INCREMENT PRIMARY KEY,
+    idUser INT NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    aksi ENUM('TAMBAH','UBAH','HAPUS','BACKUP') NOT NULL,
+    tabel VARCHAR(50) NOT NULL,
+    idData VARCHAR(20) NOT NULL,
+    detail TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (idUser) REFERENCES users(id)
+);

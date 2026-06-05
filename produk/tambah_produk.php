@@ -1,0 +1,69 @@
+<?php
+$page_title = "Tambah Produk";
+session_start();
+require_once "../koneksi.php";
+cek_akses(["Admin"]);
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $id = $_POST["idProduk"];
+    $nama = $_POST["namaProduk"];
+    $harga = $_POST["hargaProduk"];
+    $stok = $_POST["stockProduk"];
+
+    $stmt = mysqli_prepare(
+        $koneksi,
+        "INSERT INTO produk (idProduk, namaProduk, hargaProduk, stockProduk) VALUES (?, ?, ?, ?)",
+    );
+    mysqli_stmt_bind_param($stmt, "sssd", $id, $nama, $harga, $stok);
+
+    try {
+        mysqli_stmt_execute($stmt);
+        log_aktivitas($koneksi, "TAMBAH", "produk", $id, "Produk $nama ditambahkan");
+        $_SESSION["success"] = "Data berhasil ditambahkan!";
+        header("Location: produk.php");
+        exit();
+    } catch (mysqli_sql_exception $e) {
+        if ($e->getCode() == 1062) {
+            $error = "ID '$id' sudah digunakan!";
+        } else {
+            $error = "Gagal: " . $e->getMessage();
+        }
+    }
+    mysqli_stmt_close($stmt);
+}
+
+require_once "../layouts/header.php";
+require_once "../layouts/sidebar.php";
+require_once "../layouts/topbar.php";
+?>
+
+<div class="card" style="max-width:600px;">
+    <h3 class="card-title"><i class="fa-solid fa-dolly"></i> Tambah Produk</h3>
+    <?php if (isset($error)): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label">ID Produk</label>
+            <input type="text" name="idProduk" class="form-control" maxlength="5" placeholder="Contoh: PD002" style="text-transform:uppercase;" oninput="this.value = this.value.toUpperCase()" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nama Produk</label>
+            <input type="text" name="namaProduk" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Harga Produk</label>
+            <input type="number" name="hargaProduk" class="form-control" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Stok Produk</label>
+            <input type="number" name="stockProduk" class="form-control" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Simpan</button>
+            <a href="produk.php" class="btn btn-warning" style="margin:10px 0 0 0;">Batal</a>
+        </div>
+    </form>
+</div>
+
+<?php require_once "../layouts/footer.php"; ?>
