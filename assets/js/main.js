@@ -94,21 +94,4 @@ if (localStorage.getItem('darkMode') === '1') {
     if (icon) icon.className = 'fa-solid fa-sun';
 }
 
-// ==========================================
-// 5. PENGATURAN TEMA (TEMA SWITCHER)
-// ==========================================
-window.setTheme = function(themeName) {
-    // Daftar semua kelas tema yang tersedia
-    const themeClasses = ['theme-blue', 'theme-green', 'theme-purple'];
-    
-    // Bersihkan kelas tema sebelumnya pada elemen <html>
-    themeClasses.forEach(function(cls) {
-        document.documentElement.classList.remove(cls);
-    });
-    
-    // Terapkan kelas tema yang dipilih
-    document.documentElement.classList.add('theme-' + themeName);
-    
-    // Simpan preferensi tema ke localStorage agar tetap aktif saat reload halaman
-    localStorage.setItem('theme', themeName);
-};
+

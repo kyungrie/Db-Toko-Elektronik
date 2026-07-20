@@ -96,6 +96,7 @@ while ($row = mysqli_fetch_assoc($sales_data)) {
     <canvas id="salesChart" style="max-height:300px;"></canvas>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 new Chart(document.getElementById('salesChart'), {
     type: 'bar',
