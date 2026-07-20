@@ -20,7 +20,7 @@ Aplikasi CRUD berbasis PHP/MySQL untuk pembelajaran semester 2. Mengelola data k
 
 - PHP 8.1+
 - MySQL 8.0+
-- XAMPP / Laragon / PHP built-in server
+- XAMPP / FlyEnv / Laragon / PHP built-in server
 
 ## Instalasi
 
@@ -42,7 +42,7 @@ Aplikasi CRUD berbasis PHP/MySQL untuk pembelajaran semester 2. Mengelola data k
    ```bash
    php -S localhost:8000
    ```
-   Atau deploy di XAMPP (letakkan folder di `htdocs/`).
+   Atau deploy di XAMPP/FlyEnv (letakkan folder di `htdocs/` atau `www/`).
 
 4. Buka browser:
    ```
