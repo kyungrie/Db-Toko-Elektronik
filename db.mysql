@@ -1,12 +1,12 @@
 -- =========================================================================
--- DATABASE: db_latihan
+-- DATABASE: TokoElektronik
 -- PROYEK: Latihan Basis Data Modular PHP untuk Siswa Semester 2
 -- =========================================================================
 
 -- Hapus database jika sudah ada agar bisa di-reset dengan bersih
-DROP DATABASE IF EXISTS db_latihan;
-CREATE DATABASE db_latihan;
-USE db_latihan;
+DROP DATABASE IF EXISTS TokoElektronik;
+CREATE DATABASE TokoElektronik;
+USE TokoElektronik;
 
 -- 1. TABEL USERS
 -- Menyimpan data kredensial akun pengguna (Admin & Siswa)
@@ -37,12 +37,6 @@ INSERT INTO users (username, password, nama, email, role) VALUES
 -- Untuk menambahkan menu atau fitur baru, Anda bisa membuat tabel tambahan di sini.
 -- Contoh: Tabel 'barang', 'nilai', atau 'buku' yang nanti direlasikan dengan tabel users.
 -- =========================================================================
-
---
--- Database: `tokoelektronik`
---
-
--- --------------------------------------------------------
 
 --
 -- Table structure for table `karyawan`
@@ -171,7 +165,7 @@ INSERT INTO `transaksi` (`idTransaksi`, `idKaryawan`, `idPelanggan`, `idKeranjan
 -- Constraints for table `keranjang`
 --
 ALTER TABLE `keranjang`
-  ADD CONSTRAINT `keranjang_ibfk_1` FOREIGN KEY (`idProduk`) REFERENCES `produk` (`idProduk`),
+  ADD CONSTRAINT `keranjang_ibfk_1` FOREIGN KEY (`idProduk`) REFERENCES `produk` (`idProduk`) ON DELETE CASCADE,
   ADD CONSTRAINT `keranjang_ibfk_2` FOREIGN KEY (`idPelanggan`) REFERENCES `pelanggan` (`idPelanggan`);
 --
 -- Constraints for table `transaksi`
@@ -179,7 +173,7 @@ ALTER TABLE `keranjang`
 ALTER TABLE `transaksi`
   ADD CONSTRAINT `transaksi_ibfk_1` FOREIGN KEY (`idPelanggan`) REFERENCES `pelanggan` (`idPelanggan`) ON DELETE CASCADE,
   ADD CONSTRAINT `transaksi_ibfk_2` FOREIGN KEY (`idKaryawan`) REFERENCES `karyawan` (`idKaryawan`),
-  ADD CONSTRAINT `transaksi_ibfk_3` FOREIGN KEY (`idKeranjang`) REFERENCES `keranjang` (`idKeranjang`);
+  ADD CONSTRAINT `transaksi_ibfk_3` FOREIGN KEY (`idKeranjang`) REFERENCES `keranjang` (`idKeranjang`) ON DELETE CASCADE;
 COMMIT;
 
 

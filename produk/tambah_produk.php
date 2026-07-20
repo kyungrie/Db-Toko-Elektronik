@@ -1,15 +1,22 @@
 <?php
 $page_title = "Tambah Produk";
-session_start();
 require_once "../koneksi.php";
 cek_akses(["Admin"]);
+$modal = isset($_GET["modal"]);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (!verify_csrf()) $error = "Invalid request";
+
     $id = $_POST["idProduk"];
     $nama = $_POST["namaProduk"];
     $harga = $_POST["hargaProduk"];
     $stok = $_POST["stockProduk"];
 
+    if (!validasi_id($id, "PD")) {
+        $error = "Format ID tidak valid. Gunakan PD diikuti 3 angka (contoh: PD001)";
+    }
+
+    if (!isset($error)) {
     $stmt = mysqli_prepare(
         $koneksi,
         "INSERT INTO produk (idProduk, namaProduk, hargaProduk, stockProduk) VALUES (?, ?, ?, ?)",
@@ -30,11 +37,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
     mysqli_stmt_close($stmt);
+    }
 }
 
+if (!$modal) {
 require_once "../layouts/header.php";
 require_once "../layouts/sidebar.php";
 require_once "../layouts/topbar.php";
+}
 ?>
 
 <div class="card" style="max-width:600px;">
@@ -42,7 +52,7 @@ require_once "../layouts/topbar.php";
     <?php if (isset($error)): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
-    <form method="POST">
+    <form method="POST" action="<?= $modal ? htmlspecialchars($_SERVER['REQUEST_URI']) : '' ?>">
         <div class="form-group">
             <label class="form-label">ID Produk</label>
             <input type="text" name="idProduk" class="form-control" maxlength="5" placeholder="Contoh: PD002" style="text-transform:uppercase;" oninput="this.value = this.value.toUpperCase()" required>
@@ -57,13 +67,14 @@ require_once "../layouts/topbar.php";
         </div>
         <div class="form-group">
             <label class="form-label">Stok Produk</label>
-            <input type="number" name="stockProduk" class="form-control" step="0.01" required>
+            <input type="number" name="stockProduk" class="form-control" step="1" required>
         </div>
         <div class="form-group">
+            <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Simpan</button>
             <a href="produk.php" class="btn btn-warning" style="margin:10px 0 0 0;">Batal</a>
         </div>
     </form>
 </div>
 
-<?php require_once "../layouts/footer.php"; ?>
+<?php if (!$modal) require_once "../layouts/footer.php"; ?>

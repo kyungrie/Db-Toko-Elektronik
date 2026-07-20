@@ -1,11 +1,11 @@
 <?php
 $page_title = "Edit Transaksi";
-session_start();
 $id = $_GET["id"] ?? "";
 if (!$id) { header("Location: transaksi.php"); exit(); }
 
 require_once "../koneksi.php";
 cek_akses(["Admin"]);
+$modal = isset($_GET["modal"]);
 
 $data = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM transaksi WHERE idTransaksi = '$id'"));
 $karyawan  = mysqli_query($koneksi, "SELECT * FROM karyawan ORDER BY idKaryawan");
@@ -13,6 +13,8 @@ $pelanggan = mysqli_query($koneksi, "SELECT * FROM pelanggan ORDER BY idPelangga
 $keranjang = mysqli_query($koneksi, "SELECT * FROM keranjang ORDER BY idKeranjang");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (!verify_csrf()) $error = "Invalid request";
+
     $idKy   = $_POST["idKaryawan"];
     $idPl   = $_POST["idPelanggan"];
     $idKr   = $_POST["idKeranjang"];
@@ -66,9 +68,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
+if (!$modal) {
 require_once "../layouts/header.php";
 require_once "../layouts/sidebar.php";
 require_once "../layouts/topbar.php";
+}
 ?>
 
 <div class="card" style="max-width:600px;">
@@ -76,7 +80,7 @@ require_once "../layouts/topbar.php";
     <?php if (isset($error)): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
-    <form method="POST">
+    <form method="POST" action="<?= $modal ? htmlspecialchars($_SERVER['REQUEST_URI']) : '' ?>">
         <div class="form-group">
             <label class="form-label">ID Transaksi</label>
             <input type="text" class="form-control" value="<?= htmlspecialchars($data["idTransaksi"]) ?>" disabled>
@@ -127,10 +131,11 @@ require_once "../layouts/topbar.php";
             </select>
         </div>
         <div class="form-group">
+            <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Simpan</button>
             <a href="transaksi.php" class="btn btn-warning">Batal</a>
         </div>
     </form>
 </div>
 
-<?php require_once "../layouts/footer.php"; ?>
+<?php if (!$modal) require_once "../layouts/footer.php"; ?>

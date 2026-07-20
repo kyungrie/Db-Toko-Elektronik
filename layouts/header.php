@@ -29,17 +29,12 @@ if (!isset($page_title)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $page_title ?> - DB Toko Elektronik</title>
     <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico">
-    <!-- Script Cegah Flash Tema saat Reload Halaman -->
-    <script>
-        const savedTheme = localStorage.getItem('theme') || 'blue';
-        document.documentElement.className = 'theme-' + savedTheme;
-    </script>
-
     <!-- Link CSS Custom Proyek -->
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= time() ?>">
 
     <!-- Link FontAwesome untuk Icon (Menggunakan CDN gratis cdnjs) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
 

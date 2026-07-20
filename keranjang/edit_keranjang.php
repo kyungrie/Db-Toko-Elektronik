@@ -1,21 +1,24 @@
 <?php
 $page_title = "Edit Keranjang";
-session_start();
 $id = $_GET["id"] ?? "";
 if (!$id) { header("Location: keranjang.php"); exit(); }
 
 require_once "../koneksi.php";
 cek_akses(["Admin"]);
+$modal = isset($_GET["modal"]);
 
 $data = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM keranjang WHERE idKeranjang = '$id'"));
 $pelanggan = mysqli_query($koneksi, "SELECT * FROM pelanggan ORDER BY idPelanggan");
 $produk = mysqli_query($koneksi, "SELECT * FROM produk ORDER BY idProduk");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (!verify_csrf()) $error = "Invalid request";
+
     $idPlg = $_POST["idPelanggan"];
     $idPrd = $_POST["idProduk"];
     $jml   = $_POST["jumlahProduk"];
 
+    if (!isset($error)) {
     $stmt = mysqli_prepare($koneksi,
         "UPDATE keranjang SET idPelanggan=?, idProduk=?, jumlahProduk=? WHERE idKeranjang=?");
     mysqli_stmt_bind_param($stmt, "ssis", $idPlg, $idPrd, $jml, $id);
@@ -30,11 +33,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Gagal: " . $e->getMessage();
     }
     mysqli_stmt_close($stmt);
+    }
 }
 
+if (!$modal) {
 require_once "../layouts/header.php";
 require_once "../layouts/sidebar.php";
 require_once "../layouts/topbar.php";
+}
 ?>
 
 <div class="card" style="max-width:600px;">
@@ -42,7 +48,7 @@ require_once "../layouts/topbar.php";
     <?php if (isset($error)): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
-    <form method="POST">
+    <form method="POST" action="<?= $modal ? htmlspecialchars($_SERVER['REQUEST_URI']) : '' ?>">
         <div class="form-group">
             <label class="form-label">ID Keranjang</label>
             <input type="text" class="form-control" value="<?= htmlspecialchars($data["idKeranjang"]) ?>" disabled>
@@ -68,10 +74,11 @@ require_once "../layouts/topbar.php";
             <input type="number" name="jumlahProduk" class="form-control" min="1" value="<?= $data["jumlahProduk"] ?>" required>
         </div>
         <div class="form-group">
+            <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Simpan</button>
             <a href="keranjang.php" class="btn btn-warning">Batal</a>
         </div>
     </form>
 </div>
 
-<?php require_once "../layouts/footer.php"; ?>
+<?php if (!$modal) require_once "../layouts/footer.php"; ?>

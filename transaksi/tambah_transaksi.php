@@ -1,14 +1,16 @@
 <?php
 $page_title = "Tambah Transaksi";
-session_start();
 require_once "../koneksi.php";
 cek_akses(["Admin"]);
+$modal = isset($_GET["modal"]);
 
 $karyawan   = mysqli_query($koneksi, "SELECT * FROM karyawan ORDER BY idKaryawan");
 $pelanggan  = mysqli_query($koneksi, "SELECT * FROM pelanggan ORDER BY idPelanggan");
 $keranjang  = mysqli_query($koneksi, "SELECT * FROM keranjang ORDER BY idKeranjang");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (!verify_csrf()) $error = "Invalid request";
+
     $id     = $_POST["idTransaksi"];
     $idKy   = $_POST["idKaryawan"];
     $idPl   = $_POST["idPelanggan"];
@@ -17,6 +19,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $status = $_POST["statusTransaksi"];
     $metode = $_POST["metodePembayaran"] ?? 'cash';
 
+    if (!validasi_id($id, "TR")) {
+        $error = "Format ID tidak valid. Gunakan TR diikuti 3 angka (contoh: TR001)";
+    }
+
+    if (!isset($error)) {
     $cart = mysqli_fetch_assoc(mysqli_query($koneksi,
         "SELECT k.idProduk, k.jumlahProduk, p.hargaProduk, p.stockProduk
          FROM keranjang k JOIN produk p ON k.idProduk = p.idProduk
@@ -50,14 +57,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } catch (mysqli_sql_exception $e) {
             $error = $e->getCode() == 1062 ? "ID '$id' sudah digunakan!" : "Gagal: " . $e->getMessage();
         }
-        mysqli_stmt_close($stmt);
-    }
     mysqli_stmt_close($stmt);
+    }
+    }
 }
 
+if (!$modal) {
 require_once "../layouts/header.php";
 require_once "../layouts/sidebar.php";
 require_once "../layouts/topbar.php";
+}
 ?>
 
 <div class="card" style="max-width:600px;">
@@ -65,7 +74,7 @@ require_once "../layouts/topbar.php";
     <?php if (isset($error)): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
-    <form method="POST">
+    <form method="POST" action="<?= $modal ? htmlspecialchars($_SERVER['REQUEST_URI']) : '' ?>">
         <div class="form-group">
             <label class="form-label">ID Transaksi</label>
             <input type="text" name="idTransaksi" class="form-control" maxlength="5" placeholder="Contoh: TR002" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" required>
@@ -119,10 +128,11 @@ require_once "../layouts/topbar.php";
             </select>
         </div>
         <div class="form-group">
+            <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Simpan</button>
             <a href="transaksi.php" class="btn btn-warning" style="margin:10px 0 0 0;">Batal</a>
         </div>
     </form>
 </div>
 
-<?php require_once "../layouts/footer.php"; ?>
+<?php if (!$modal) require_once "../layouts/footer.php"; ?>

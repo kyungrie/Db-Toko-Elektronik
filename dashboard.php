@@ -14,14 +14,32 @@ require_once 'layouts/header.php';
 require_once 'layouts/sidebar.php';
 require_once 'layouts/topbar.php';
 
-// 3. Ambil data dari database sebagai statistik sederhana
-// Contoh: Hitung jumlah total pengguna terdaftar
 $total_users = 0;
 $query_users = "SELECT COUNT(*) AS total FROM users";
 $result_users = mysqli_query($koneksi, $query_users);
 if ($result_users) {
     $data_users = mysqli_fetch_assoc($result_users);
     $total_users = $data_users['total'];
+}
+
+$total_transaksi = 0;
+$result_tr = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM transaksi WHERE statusTransaksi='selesai'");
+if ($result_tr) $total_transaksi = mysqli_fetch_assoc($result_tr)["total"];
+
+$total_produk = 0;
+$result_pr = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM produk");
+if ($result_pr) $total_produk = mysqli_fetch_assoc($result_pr)["total"];
+
+$sales_data = mysqli_query($koneksi, "
+    SELECT DATE(tanggalTransaksi) as day, SUM(totalPembayaran) as total
+    FROM transaksi
+    WHERE statusTransaksi='selesai' AND tanggalTransaksi >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+    GROUP BY DATE(tanggalTransaksi) ORDER BY day
+");
+$chart_days = []; $chart_totals = [];
+while ($row = mysqli_fetch_assoc($sales_data)) {
+    $chart_days[] = date("d/m", strtotime($row["day"]));
+    $chart_totals[] = (int) $row["total"];
 }
 ?>
 
@@ -34,73 +52,71 @@ if ($result_users) {
     </p>
 </div>
 
-<!-- Grid Statistik Sederhana dari Database -->
 <div class="grid-stats">
-    
-    <!-- Kartu Statistik Jumlah Pengguna -->
     <div class="stat-card">
         <div class="stat-info">
-            <span class="stat-label">Total Pengguna Terdaftar</span>
-            <span class="stat-value"><?= $total_users; ?></span>
+            <span class="stat-label">Total Pengguna</span>
+            <span class="stat-value"><?= $total_users ?></span>
         </div>
         <div class="stat-icon primary">
             <i class="fa-solid fa-users"></i>
         </div>
     </div>
-
-    <!-- Kartu Statistik Info Akun Login -->
     <div class="stat-card">
         <div class="stat-info">
-            <span class="stat-label">Username Akun Aktif</span>
-            <span class="stat-value" style="font-size: 20px; margin-top: 5px;">@<?= htmlspecialchars($_SESSION['username']); ?></span>
+            <span class="stat-label">Transaksi Selesai</span>
+            <span class="stat-value"><?= $total_transaksi ?></span>
+        </div>
+        <div class="stat-icon primary">
+            <i class="fa-solid fa-receipt"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-label">Total Produk</span>
+            <span class="stat-value"><?= $total_produk ?></span>
+        </div>
+        <div class="stat-icon accent">
+            <i class="fa-solid fa-dolly"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-label">Username</span>
+            <span class="stat-value" style="font-size:20px;margin-top:5px;">@<?= htmlspecialchars($_SESSION['username']) ?></span>
         </div>
         <div class="stat-icon accent">
             <i class="fa-solid fa-user-shield"></i>
         </div>
     </div>
-
 </div>
 
-<!-- Kartu Petunjuk Pengembangan untuk Siswa (Edukasi) -->
-<div class="card">
-    <h3 class="card-title"><i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 8px;"></i>Petunjuk Pengembangan Proyek (Siswa Semester 2)</h3>
-    <p style="margin-bottom: 15px; font-size: 14px; color: var(--text-muted);">
-        Gunakan panduan berikut untuk melanjutkan pengembangan proyek basis data Anda:
-    </p>
-
-    <ul class="guide-list">
-        
-        <li class="guide-item">
-            <div class="guide-num">1</div>
-            <div class="guide-text">
-                <h4>Menghubungkan Halaman Baru ke Database</h4>
-                <p>Cukup gunakan perintah PHP di bawah ini di baris paling atas halaman baru Anda untuk menggunakan koneksi database:</p>
-                <div class="code-block">
-                    &lt;?php require_once 'koneksi.php'; ?&gt;
-                </div>
-            </div>
-        </li>
-
-        <li class="guide-item">
-            <div class="guide-num">2</div>
-            <div class="guide-text">
-                <h4>Menambahkan Menu di Sidebar</h4>
-                <p>Buka file <strong style="color: var(--primary);">layouts/sidebar.php</strong>, lalu tambahkan baris data ke dalam array <strong style="color: var(--primary);">$sidebar_menus</strong>. Sidebar akan otomatis merender menu tersebut beserta pendeteksian menu aktif.</p>
-            </div>
-        </li>
-
-        <li class="guide-item">
-            <div class="guide-num">3</div>
-            <div class="guide-text">
-                <h4>Mengubah Profil & Reset Password</h4>
-                <p>Fitur ini telah diintegrasikan langsung pada menu dropdown profil di sudut kanan atas atau dapat langsung diakses melalui tombol reset.</p>
-            </div>
-        </li>
-
-    </ul>
+<div class="card" style="margin-top:24px;">
+    <h3 class="card-title"><i class="fa-solid fa-chart-bar"></i> Penjualan 7 Hari Terakhir</h3>
+    <canvas id="salesChart" style="max-height:300px;"></canvas>
 </div>
 
-<?php
-// 4. Sertakan layout footer untuk menutup tag HTML
-require_once 'layouts/footer.php';
-?>
+<script>
+new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+        labels: <?= json_encode($chart_days) ?>,
+        datasets: [{
+            label: 'Penjualan (Rp)',
+            data: <?= json_encode($chart_totals) ?>,
+            backgroundColor: 'rgba(59,130,246,0.5)',
+            borderColor: '#3b82f6',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + v.toLocaleString('id-ID') } }
+        }
+    }
+});
+</script>
+
+<?php require_once 'layouts/footer.php'; ?>
