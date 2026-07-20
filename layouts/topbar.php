@@ -21,8 +21,11 @@
                 : "Dashboard" ?></h1>
         </div>
 
-        <!-- Sisi Kanan Topbar: Profil Dropdown & Tema -->
+        <!-- Sisi Kanan Topbar: Dark Mode Toggle & Profil -->
         <div class="topbar-right">
+            <button id="darkModeToggle" title="Gelap/Terang" style="background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm);" onclick="toggleDarkMode()">
+                <i class="fa-solid fa-moon"></i>
+            </button>
 
 
             <div class="profile-dropdown-wrapper">

@@ -25,6 +25,7 @@ if (!isset($page_title)) {
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>if(localStorage.getItem('darkMode')==='1')document.documentElement.classList.add('dark-mode')</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $page_title ?> - DB Toko Elektronik</title>

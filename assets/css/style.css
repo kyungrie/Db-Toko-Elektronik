@@ -7,32 +7,29 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
 :root {
-    --primary: #3b82f6; /* Biru Utama */
-    --primary-dark: #1e3a8a; /* Biru Gelap Gradient */
-    --primary-hover: #2563eb; /* Biru saat Hover */
-    --secondary: #64748b; /* Abu-abu/Slate */
-    --accent: #06b6d4; /* Cyan */
-    --success: #10b981; /* Hijau Sukses */
-    --danger: #ef4444; /* Merah Error/Bahaya */
-    --warning: #f59e0b; /* Jingga Peringatan */
+    --primary: #3b82f6;
+    --primary-dark: #1e3a8a;
+    --primary-hover: #2563eb;
+    --secondary: #64748b;
+    --accent: #06b6d4;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
 
-    /* Warna Background & Text */
-    --bg-app: #f8fafc; /* Background Utama Halaman */
-    --bg-card: #ffffff; /* Background Card */
-    --sidebar-bg: #0f172a; /* Background Sidebar (Gelap Premium) */
-    --sidebar-hover: #1e293b; /* Hover Menu Sidebar */
-    --sidebar-text: #94a3b8; /* Warna Text Sidebar */
-    --sidebar-active: #ffffff; /* Warna Text Aktif Sidebar */
-    --text-main: #0f172a; /* Text Utama */
-    --text-muted: #64748b; /* Text Keterangan/Redup */
-    --border-color: #e2e8f0; /* Warna Border/Garis */
+    --bg-app: #f8fafc;
+    --bg-card: #ffffff;
+    --sidebar-bg: #0f172a;
+    --sidebar-hover: #1e293b;
+    --sidebar-text: #94a3b8;
+    --sidebar-active: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
 
-    /* Dimensi Layout */
     --sidebar-width: 260px;
     --sidebar-collapsed-width: 70px;
     --topbar-height: 70px;
 
-    /* Efek */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-md:
         0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -42,6 +39,27 @@
     --radius-md: 12px;
     --radius-lg: 16px;
     --transition-speed: 0.3s;
+}
+
+html.dark-mode {
+    --bg-app: #0f172a;
+    --bg-card: #1e293b;
+    --sidebar-bg: #020617;
+    --sidebar-hover: #0f172a;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+}
+
+html.dark-mode .login-body {
+    background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 100%);
+}
+
+html.dark-mode .welcome-card {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
 }
 
 * {
@@ -219,6 +237,13 @@ a {
     background-color: var(--primary-hover);
     transform: translateY(-1px);
 }
+.btn-info {
+    background-color: var(--secondary);
+    color: #ffffff;
+}
+.btn-info:hover {
+    background-color: #475569;
+}
 
 .btn-block {
     width: 100%;
@@ -229,14 +254,14 @@ a {
     padding: 6px 14px;
 }
 .btn-warning {
-    background-color: #f59e0b;
+    background-color: var(--warning);
     color: #ffffff;
 }
 .btn-warning:hover {
     background-color: #d97706;
 }
 .btn-danger {
-    background-color: #ef4444;
+    background-color: var(--danger);
     color: #ffffff;
 }
 .btn-danger:hover {
@@ -608,7 +633,7 @@ a {
     white-space: nowrap;
 }
 .table-wrapper th {
-    background: var(--bg-sidebar);
+    background: var(--bg-app);
     font-weight: 600;
     font-size: 12px;
     text-transform: uppercase;
@@ -921,20 +946,20 @@ html.theme-purple .theme-dot-purple {
     font-weight: 600;
 }
 .badge-success {
-    background: #d1fae5;
-    color: #065f46;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success);
 }
 .badge-warning {
-    background: #fef3c7;
-    color: #92400e;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--warning);
 }
 .badge-danger {
-    background: #fee2e2;
-    color: #991b1b;
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
 }
 .badge-info {
-    background: #dbeafe;
-    color: #1e40af;
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--primary);
 }
 
 .search-bar {

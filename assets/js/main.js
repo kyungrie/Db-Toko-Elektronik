@@ -78,7 +78,24 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ==========================================
-// 4. PENGATURAN TEMA (TEMA SWITCHER)
+// 4. DARK MODE TOGGLE
+// ==========================================
+function toggleDarkMode() {
+    document.documentElement.classList.toggle('dark-mode');
+    var isDark = document.documentElement.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDark ? '1' : '0');
+    var icon = document.querySelector('#darkModeToggle i');
+    if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+if (localStorage.getItem('darkMode') === '1') {
+    document.documentElement.classList.add('dark-mode');
+    var icon = document.querySelector('#darkModeToggle i');
+    if (icon) icon.className = 'fa-solid fa-sun';
+}
+
+// ==========================================
+// 5. PENGATURAN TEMA (TEMA SWITCHER)
 // ==========================================
 window.setTheme = function(themeName) {
     // Daftar semua kelas tema yang tersedia
