@@ -4,6 +4,7 @@
  * File ini merender area topbar kanan yang berisi tombol toggle sidebar,
  * judul halaman dinamis, serta menu profil pengguna beserta dropdown reset password.
  */
+$tp = dirname($_SERVER['SCRIPT_NAME']) !== '/' ? '../' : '';
 ?>
 
 <!-- Mulai Area Main Content (Isi Utama Halaman) -->
@@ -55,13 +56,13 @@
                         ) ?></strong>
                     </li>
                     <li class="dropdown-item">
-                        <a href="profile.php">
+                        <a href="<?= $tp ?>profile.php">
                             <i class="fa-solid fa-user-gear"></i>
                             <span>Profil & Reset Password</span>
                         </a>
                     </li>
                     <li class="dropdown-item logout">
-                        <a href="logout.php">
+                        <a href="<?= $tp ?>logout.php">
                             <i class="fa-solid fa-right-from-bracket"></i>
                             <span>Keluar</span>
                         </a>
